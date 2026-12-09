@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RouteWise | Smart Navigation</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">R</div><div><h1>RouteWise</h1><p>Smart navigation & community road reports</p></div></div>
+    <span class="demo-tag">FRONTEND DEMO</span>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel route-panel">
+        <div class="panel-title"><div><span class="eyebrow">PLAN A JOURNEY</span><h2>Where to?</h2></div><span class="round-icon">⌖</span></div>
+        <label for="startSearch">Starting point</label>
+        <div class="search-row"><input id="startSearch" type="text" placeholder="Search starting address"><button id="searchStart" class="icon-button" title="Search start">⌕</button></div>
+        <div class="search-row compact"><button id="pickStart" class="text-button">Select start on map</button><span id="startStatus" class="muted">Not selected</span></div>
+        <label for="endSearch">Destination</label>
+        <div class="search-row"><input id="endSearch" type="text" placeholder="Search destination"><button id="searchEnd" class="icon-button" title="Search destination">⌕</button></div>
+        <div class="search-row compact"><button id="pickEnd" class="text-button">Select destination on map</button><span id="endStatus" class="muted">Not selected</span></div>
+        <div class="button-grid"><button id="findRoute" class="primary">Find route</button><button id="clearPath" class="secondary">Clear path</button></div>
+        <p id="routeMessage" class="notice" aria-live="polite">Search for two places or select them directly on the map.</p>
+        <div id="routeInfo" class="route-info" hidden></div>
+        <div class="trip-actions"><button id="startTrip" class="success" disabled>▶ Start trip</button><button id="endTrip" class="danger" disabled>■ End trip</button></div>
+        <p id="tripMessage" class="muted small" aria-live="polite"></p>
+      </section>
+
+      <section class="panel report-panel">
+        <div class="panel-title"><div><span class="eyebrow">HELP THE COMMUNITY</span><h2>Report a road issue</h2></div><span class="round-icon">!</span></div>
+        <p class="muted">Share a road problem with its location and a supporting photo.</p>
+        <form id="reportForm">
+          <label for="reportType">Issue category</label>
+          <select id="reportType" required><option value="">Choose a category</option><option>Road Construction</option><option>Accident</option><option>Flooding</option><option>Road Closure</option><option>Road Repair</option><option>Damaged Road</option><option>Traffic Obstruction</option><option>Other</option></select>
+          <label for="reportDescription">Description</label>
+          <textarea id="reportDescription" rows="3" maxlength="500" placeholder="Describe what is happening..." required></textarea>
+          <label for="reportImage">Upload supporting image</label>
+          <input id="reportImage" type="file" accept="image/png,image/jpeg,image/webp" required>
+          <p class="hint">Image instructions: upload a clear, recent photo of the reported road condition. Accepted formats: JPG, JPEG, PNG or WEBP. Maximum file size: 3 MB. Avoid including identifiable people, vehicle number plates, or private information.</p>
+          <div id="imagePreviewWrap" class="preview-wrap" hidden><img id="imagePreview" alt="Selected report image preview"><button type="button" id="removeImage" class="text-button">Remove image</button></div>
+          <label for="reportLocation">Report location</label>
+          <input id="reportLocation" type="text" readonly placeholder="Click 'Choose report location' then click the map">
+          <button type="button" id="pickReport" class="secondary full">Choose report location on map</button>
+          <button type="submit" class="primary full">Submit report</button>
+        </form>
+        <p class="hint">Reports start as <b>Pending verification</b>. A pending report does not block a route.</p>
+      </section>
+    </aside>
+
+    <section class="main-content">
+      <section class="map-card panel">
+        <div class="map-heading"><div><span class="eyebrow">LIVE MAP VIEW</span><h2>Explore the roads</h2><p class="muted">Choose a map point to set a location or place a report.</p></div><div class="map-tools"><button id="layersButton" class="secondary">☷ Map layers</button><button id="resetMap" class="secondary">Reset view</button></div></div>
+        <div id="layersMenu" class="layers-menu" hidden>
+          <label><input type="checkbox" id="showRoute" checked> Selected route</label>
+          <label><input type="checkbox" id="showStart" checked> Starting point</label>
+          <label><input type="checkbox" id="showEnd" checked> Destination</label>
+          <label><input type="checkbox" id="showReports" checked> Community reports</label>
+        </div>
+        <div id="map"></div>
+        <div class="legend"><span><i class="dot green"></i> Start</span><span><i class="dot red"></i> Destination</span><span><i class="line blue"></i> Route</span><span><i class="dot orange"></i> Pending report</span></div>
+        <p id="mapMode" class="map-mode">Map ready. Choose a map action from the left panel.</p>
+      </section>
+
+      <section class="panel graph-panel">
+        <div class="section-title graph-toggle-heading"><div><span class="eyebrow">OPTIONAL ACADEMIC VISUALIZATION</span><h2>Road graph details</h2></div><button id="toggleGraph" class="secondary" type="button" aria-expanded="false" aria-controls="graphDetails">Show road graph</button></div>
+        <div id="graphDetails" hidden>
+          <p class="muted">This small sample graph demonstrates weighted paths. It is separate from the real-world route returned by the routing service.</p>
+          <svg id="graphView" viewBox="0 0 600 260" role="img" aria-label="Sample weighted road graph"></svg>
+          <div class="algorithm-row"><label for="algorithmSelect">Demonstrate algorithm</label><select id="algorithmSelect"><option value="dijkstra">Dijkstra – shortest weighted path</option><option value="bfs">BFS – level-by-level search</option><option value="dfs">DFS – depth-first search</option></select><button id="runAlgorithm" class="secondary">Run demo</button></div>
+          <p id="algorithmMessage" class="notice">Choose an algorithm to see the sample graph result.</p>
+        </div>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="section-title"><div><span class="eyebrow">YOUR ACTIVITY</span><h2>Travel history</h2></div><button id="clearTravelHistory" class="text-button">Clear travel history</button></div>
+        <div id="travelHistory" class="empty-state">Completed trips will appear here.</div>
+      </section>
+      <section class="panel community-panel">
+        <div class="section-title"><div><span class="eyebrow">COMMUNITY</span><h2>Road reports</h2></div><span id="reportCount" class="count-pill">0 reports</span></div>
+        <div id="reportsList" class="report-list"><p class="empty-state">No reports submitted yet.</p></div>
+      </section>
+    </section>
+  </main>
+
+  <footer>Map data © OpenStreetMap contributors · Routes provided by OSRM demo service · Academic prototype, not for emergency navigation.</footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>
